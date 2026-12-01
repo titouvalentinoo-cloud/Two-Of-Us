@@ -20,6 +20,7 @@ import {
 import { stepPlayerPhysics } from '../game/physics';
 import { PlayerModel } from './PlayerModel';
 import { WorkshopProps } from './WorkshopProps';
+import { WorkshopEnvironment } from './WorkshopEnvironment';
 import { soundEngine } from '../audio/soundEngine';
 import { publishPlayerState, syncSpawnNail, syncWorldFlag } from '../firebase/roomService';
 
@@ -474,20 +475,24 @@ const GameWorldLoop: React.FC<GameSceneProps> = ({
 
   return (
     <>
-      <color attach="background" args={['#1a110a']} />
-      <fog attach="fog" args={['#1a110a', 24, 58]} />
+      <color attach="background" args={['#1e1624']} />
+      <fog attach="fog" args={['#1e1624', 20, 56]} />
 
-      {/* Warm Amber Workshop Lighting */}
-      <ambientLight intensity={settings.graphics === 'low' ? 0.85 : 0.65} color="#fde68a" />
-      <directionalLight
-        position={[12, 18, 14]}
-        intensity={1.35}
-        color="#fbbf24"
-        castShadow={settings.graphics === 'high'}
+      {/* Cool Blue-Violet Shadow Fill + Warm Overhead Bulb Lighting */}
+      <ambientLight intensity={settings.graphics === 'low' ? 0.82 : 0.56} color="#4a6fa5" />
+      <hemisphereLight
+        args={['#4a6fa5', '#3b2113', settings.graphics === 'low' ? 0.55 : 0.45]}
       />
-      {settings.graphics !== 'low' && (
-        <pointLight position={[30, 8, 6]} intensity={1.1} distance={35} color="#f59e0b" />
-      )}
+      <directionalLight
+        position={[18, 22, 16]}
+        intensity={settings.graphics === 'low' ? 1.45 : 1.25}
+        color="#ffaa44"
+        castShadow={settings.graphics === 'high'}
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
+      />
+
+      <WorkshopEnvironment graphics={settings.graphics} />
 
       <WorkshopProps
         world={world}
@@ -500,6 +505,7 @@ const GameWorldLoop: React.FC<GameSceneProps> = ({
         label={p1Tag}
         isLocal={localRole === 'p1'}
         pingActive={p1PingActive}
+        enableShadows={settings.graphics !== 'low'}
       />
       <PlayerModel
         role="p2"
@@ -507,6 +513,7 @@ const GameWorldLoop: React.FC<GameSceneProps> = ({
         label={p2Tag}
         isLocal={localRole === 'p2'}
         pingActive={p2PingActive}
+        enableShadows={settings.graphics !== 'low'}
       />
     </>
   );
